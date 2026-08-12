@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Палитра. Значения — в формате «R G B» без запятых, чтобы Tailwind мог
+  подмешивать альфу через rgb(var(--c-x) / <alpha-value>).
+
+  Акцент индиго #6366F1 / #4F46E5, вторичный фиолет #8B5CF6.
+*/
+:root {
+  --c-accent: 99 102 241; /* #6366F1 */
+  --c-accent-strong: 79 70 229; /* #4F46E5 */
+  --c-accent-soft: 238 240 254; /* #EEF0FE */
+  --c-accent-ink: 255 255 255;
+  --c-violet: 139 92 246; /* #8B5CF6 */
+
+  --c-bg: 244 244 247; /* #F4F4F7 */
+  --c-card: 255 255 255;
+  --c-elevated: 255 255 255;
+  --c-ink: 22 24 29; /* #16181D */
+  --c-muted: 122 127 138; /* #7A7F8A */
+  --c-hair: 230 231 236; /* #E6E7EC */
+
+  --c-prot: 37 99 235; /* белки  #2563EB */
+  --c-prot-soft: 224 236 255;
+  --c-fat: 217 119 6; /* жиры   #D97706 */
+  --c-fat-soft: 255 243 219;
+  --c-carb: 147 51 234; /* углеводы #9333EA */
+  --c-carb-soft: 244 232 255;
+
+  --c-danger: 220 38 38;
+  --c-success: 22 163 74;
+
+  --tg-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.dark {
+  --c-accent: 129 132 250; /* осветлён для контраста на тёмном */
+  --c-accent-strong: 99 102 241;
+  --c-accent-soft: 32 34 56;
+  --c-accent-ink: 12 13 20;
+  --c-violet: 167 139 250;
+
+  --c-bg: 15 17 21; /* #0F1115 */
+  --c-card: 25 28 34; /* #191C22 */
+  --c-elevated: 32 36 44;
+  --c-ink: 242 243 245;
+  --c-muted: 144 150 162;
+  --c-hair: 38 42 51;
+
+  --c-prot: 96 165 250;
+  --c-prot-soft: 24 36 60;
+  --c-fat: 251 191 36;
+  --c-fat-soft: 55 42 16;
+  --c-carb: 192 132 252;
+  --c-carb-soft: 46 30 62;
+
+  --c-danger: 248 113 113;
+  --c-success: 74 222 128;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: rgb(var(--c-bg));
+  color: rgb(var(--c-ink));
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+/* Telegram WebView любит показывать нативное выделение на тапах */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+@layer components {
+  .card {
+    @apply bg-card rounded-card shadow-card;
+  }
+
+  .btn-primary {
+    @apply w-full rounded-full bg-accent text-[rgb(var(--c-accent-ink))] font-semibold py-4 text-[17px]
+           active:scale-[.985] transition disabled:opacity-40 disabled:active:scale-100;
+  }
+
+  .btn-dark {
+    @apply w-full rounded-full bg-ink text-bg font-semibold py-4 text-[17px] active:scale-[.985] transition;
+  }
+
+  .hairline {
+    @apply border-b border-hair last:border-b-0;
+  }
+
+  /* Скрытие скроллбара в колёсах-пикерах */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .snap-wheel {
+    scroll-snap-type: y mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .snap-item {
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+}

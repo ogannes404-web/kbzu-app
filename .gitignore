@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+
+# Секреты: ключи и токены не должны попадать в репозиторий
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
