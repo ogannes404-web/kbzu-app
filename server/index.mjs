@@ -39,10 +39,10 @@ loadEnv();
 
 const config = {
   port: Number(process.env.PORT) || 8787,
-  deepseekKey: process.env.DEEPSEEK_API_KEY || '',
-  deepseekModel: process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash',
+  // Всё через OpenRouter: один ключ на обе задачи, модели — строкой в настройках.
   openrouterKey: process.env.OPENROUTER_API_KEY || '',
-  visionModel: process.env.OPENROUTER_VISION_MODEL || 'anthropic/claude-sonnet-5',
+  textModel: process.env.OPENROUTER_TEXT_MODEL || 'deepseek/deepseek-v4-flash',
+  visionModel: process.env.OPENROUTER_VISION_MODEL || 'google/gemini-3.5-flash-lite',
   botToken: process.env.TELEGRAM_BOT_TOKEN || '',
   allowUnsigned: process.env.ALLOW_UNSIGNED === '1',
   allowedOrigins: (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean),
@@ -207,9 +207,9 @@ const server = http.createServer(async (req, res) => {
       200,
       {
         ready: Boolean(config.openrouterKey),
-        text: Boolean(config.deepseekKey),
+        text: Boolean(config.openrouterKey),
         vision: Boolean(config.openrouterKey),
-        reason: config.openrouterKey ? null : 'нет ключа для распознавания фото',
+        reason: config.openrouterKey ? null : 'нет ключа OpenRouter',
         signatureCheck: Boolean(config.botToken),
       },
       origin,
@@ -282,7 +282,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(config.port, () => {
   console.log(`Прокси KBZU слушает http://localhost:${config.port}`);
-  console.log(`  разбор текста : ${config.deepseekKey ? `да (${config.deepseekModel})` : 'нет ключа'}`);
+  console.log(`  разбор текста : ${config.openrouterKey ? `да (${config.textModel})` : 'нет ключа'}`);
   console.log(`  фото          : ${config.openrouterKey ? `да (${config.visionModel})` : 'нет ключа'}`);
   console.log(`  подпись TG    : ${config.botToken ? 'проверяется' : `не проверяется${config.allowUnsigned ? ' (режим разработки)' : ''}`}`);
 });

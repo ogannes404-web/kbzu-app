@@ -1,14 +1,17 @@
 /**
  * Обращения к моделям.
  *
- * Два независимых провайдера, потому что они закрывают разные задачи:
- *   · DeepSeek   — разбор текста. Дёшево, хорошо понимает русский, картинки не принимает.
- *   · OpenRouter — распознавание фото. Нужна модель с приёмом изображений.
+ * Всё идёт через OpenRouter — один ключ, один счёт, один формат запроса.
+ * Разные задачи решают разные модели, и переключаются они строкой в настройках:
+ *   · текст — DeepSeek V4 Flash: дёшево и хорошо понимает русский;
+ *   · фото  — Gemini Flash Lite: принимает изображения, вдесятеро дешевле
+ *     фронтирных моделей при сопоставимом качестве на задаче «что на тарелке».
  *
- * Оба говорят на OpenAI-совместимом протоколе, поэтому запрос собирается почти одинаково.
+ * Раньше DeepSeek вызывался напрямую своим ключом. Отказались осознанно:
+ * цена модели через OpenRouter та же, зато секрет один вместо двух, счёт общий,
+ * а смена модели не требует заводить новый аккаунт.
  */
 
-const DEEPSEEK_URL = 'https://api.deepseek.com/v1/chat/completions';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 const TIMEOUT_MS = 30_000;
@@ -121,18 +124,25 @@ function clampNumber(value, min, max, fallback, round = true) {
   return round ? Math.round(clamped) : Math.round(clamped * 100) / 100;
 }
 
+/** Общие заголовки OpenRouter: он просит представиться, чтобы считать статистику. */
+const OPENROUTER_HEADERS = {
+  'HTTP-Referer': 'https://kbzu.app',
+  'X-Title': 'KBZU',
+};
+
 /** Разбор текстового описания. Вызывается, только если локальный парсер не справился. */
 export async function parseTextWithAI(text, config) {
-  if (!config.deepseekKey) {
-    const error = new Error('DEEPSEEK_API_KEY не задан');
+  if (!config.openrouterKey) {
+    const error = new Error('OPENROUTER_API_KEY не задан');
     error.code = 'unconfigured';
     throw error;
   }
 
   const payload = await callModel({
-    url: DEEPSEEK_URL,
-    apiKey: config.deepseekKey,
-    model: config.deepseekModel,
+    url: OPENROUTER_URL,
+    apiKey: config.openrouterKey,
+    model: config.textModel,
+    extraHeaders: OPENROUTER_HEADERS,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: String(text).slice(0, 500) },
@@ -154,10 +164,7 @@ export async function recognizePhotoWithAI(imageDataUrl, config) {
     url: OPENROUTER_URL,
     apiKey: config.openrouterKey,
     model: config.visionModel,
-    extraHeaders: {
-      'HTTP-Referer': 'https://kbzu.app',
-      'X-Title': 'KBZU',
-    },
+    extraHeaders: OPENROUTER_HEADERS,
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       {
