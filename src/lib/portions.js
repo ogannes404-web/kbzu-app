@@ -105,6 +105,15 @@ export const CATEGORY_PORTIONS = {
  * Именно они дают приемлемую точность, когда человек не назвал количество.
  */
 export const FOOD_PORTIONS = {
+  // Мясо, которое считают штуками. Вес — съедобная часть без кости:
+  // голень около 90 г, бедро крупнее. Без этих значений «2 куриные ножки»
+  // брали порцию из категории мяса (150 г) и давали 300 г вместо 180.
+  chicken_thigh: { piece: 90, portion: 150, default: 150 },
+  chicken_breast: { piece: 150, portion: 150, default: 150 },
+  cutlet_chicken: { piece: 90, default: 90 },
+  sausage: { piece: 50, default: 100 },
+  shashlik_pork: { piece: 40, portion: 200, default: 200 },
+
   // Яйца и молочное
   egg: { piece: 55, default: 110 },
   egg_white: { piece: 33, default: 66 },
@@ -286,10 +295,53 @@ export function defaultPortion(food) {
  *                 unit       — объект единицы из UNITS, null если не названа
  *                 multiplier — словесный множитель («пол» → 0.5), по умолчанию 1
  */
-export function resolveGrams(food, amount = {}) {
+/**
+ * Похоже ли слово на единственное число.
+ *
+ * Русские существительные во множественном почти всегда оканчиваются на
+ * ы/и/а/я. Точной морфологии здесь не нужно — важно отличить «наггетс»
+ * от «наггетсы», чтобы одна штука не превратилась в целую порцию.
+ */
+/** Выше этого веса «одна штука» перестаёт быть осмысленной порцией. */
+const SINGLE_PIECE_MAX_G = 100;
+
+function looksSingular(word) {
+  const w = String(word ?? '').toLowerCase();
+  if (w.length < 3) return false;
+  // Признак множественного — только «ы» и «и»: наггетсы, ножки, котлеты.
+  // Окончание «а»/«я» брать нельзя, на них оканчиваются и единственные
+  // женского рода — ножкА, котлетА, сосискА, — иначе одна ножка
+  // превращается в целую порцию.
+  return !/[ыи]$/.test(w);
+}
+
+export function resolveGrams(food, amount = {}, { words = [] } = {}) {
   const multiplier = Number.isFinite(amount.multiplier) ? amount.multiplier : 1;
   const value = Number.isFinite(amount.value) ? amount.value : null;
   const unit = amount.unit ?? null;
+
+  /*
+   * Штучный продукт, названный в единственном числе без количества, — это одна штука.
+   *
+   * «Наггетс» превращался в порцию 110 г, то есть примерно в шесть наггетсов:
+   * подставлялась порция по умолчанию, а человек написал один. При этом
+   * «наггетсы» во множественном по-прежнему означают порцию, а не одну штуку.
+   */
+  if (value === null && !unit) {
+    // Только вес штуки, заданный для самого продукта. Категорийное значение
+    // не годится: у круп в категории прописана «штука» в 100 г, из-за чего
+    // «много макарон» превращалось в 150 г вместо 375 — макароны штуками не едят.
+    const perFood = FOOD_PORTIONS[food?.id];
+    const pieceWeight = perFood && Number.isFinite(perFood.piece) ? perFood.piece : null;
+    const head = [...words].reverse().find((word) => String(word).length > 3);
+    // Порог обязателен. Штучность имеет смысл только для мелкой еды: наггетс 18 г,
+    // печенье 15 г, яйцо 55 г. У «гречки с курицей» тоже прописана штука — 150 г,
+    // но это половина порции, а не «одна гречка», и без порога фраза
+    // «гречка с курицей» ужималась вдвое.
+    if (pieceWeight !== null && pieceWeight <= SINGLE_PIECE_MAX_G && head && looksSingular(head)) {
+      return clamp(Math.round(pieceWeight * multiplier), PORTION_LIMITS.min, PORTION_LIMITS.max);
+    }
+  }
 
   let grams;
 

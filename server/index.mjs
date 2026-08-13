@@ -121,6 +121,59 @@ function readBody(req, limitBytes = 8 * 1024 * 1024) {
   });
 }
 
+/** Каталог собранного приложения. Появляется после `npm run build`. */
+const STATIC_DIR = path.join(here, '..', 'dist');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+};
+
+/**
+ * Отдаёт файл из собранного приложения.
+ *
+ * Возвращает true, если ответ отправлен. Файлы с хешем в имени кешируются
+ * навсегда — их имя меняется при каждой сборке. index.html не кешируется
+ * никогда, иначе после обновления браузер продолжит открывать старую версию.
+ */
+async function serveStatic(req, res, pathname) {
+  if (!fs.existsSync(STATIC_DIR)) return false;
+
+  const decoded = decodeURIComponent(pathname);
+  // Защита от выхода за пределы каталога: «../../etc/passwd» не должен работать.
+  const candidate = path.normalize(path.join(STATIC_DIR, decoded));
+  if (!candidate.startsWith(STATIC_DIR)) {
+    sendJson(res, 403, { error: 'Доступ запрещён' });
+    return true;
+  }
+
+  let file = candidate;
+  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    // Любой неизвестный путь — это маршрут приложения, отдаём точку входа.
+    file = path.join(STATIC_DIR, 'index.html');
+    if (!fs.existsSync(file)) return false;
+  }
+
+  const ext = path.extname(file).toLowerCase();
+  const isEntry = path.basename(file) === 'index.html';
+
+  res.writeHead(200, {
+    'Content-Type': MIME[ext] ?? 'application/octet-stream',
+    'Cache-Control': isEntry ? 'no-cache' : 'public, max-age=31536000, immutable',
+  });
+
+  fs.createReadStream(file).pipe(res);
+  return true;
+}
+
 /** Кто отправил запрос. Без валидной подписи дальше пускаем только в режиме разработки. */
 function authenticate(req) {
   const initData = req.headers['x-telegram-init-data'];
@@ -162,6 +215,18 @@ const server = http.createServer(async (req, res) => {
       origin,
     );
     return;
+  }
+
+  /*
+   * Раздача собранного приложения.
+   *
+   * Тот же процесс отдаёт и статику, и API. Отдельный веб-сервер здесь был бы
+   * лишней деталью: одна служба — один порт, один сертификат, один перезапуск.
+   * Неизвестные пути отдают index.html, потому что маршрутизация живёт в браузере.
+   */
+  if (req.method === 'GET') {
+    const served = await serveStatic(req, res, url.pathname);
+    if (served) return;
   }
 
   if (req.method !== 'POST') {

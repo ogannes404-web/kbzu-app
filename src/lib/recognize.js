@@ -170,14 +170,42 @@ export async function recognizePhoto(file, { signal } = {}) {
   return { items: data.items, unmatched: [], source: 'photo', confidence: data.confidence ?? 0.7 };
 }
 
-/** Проверка доступности прокси — чтобы экран фото честно сказал, что не готов. */
-export async function checkRecognitionAvailable() {
+/**
+ * Проверка доступности прокси — чтобы экран фото честно сказал, что не готов.
+ *
+ * Результат кэшируется на минуту, а параллельные вызовы разделяют один запрос.
+ * Без этого каждое открытие экрана фото слало проверку заново, а в режиме
+ * разработки — сразу две подряд, потому что React монтирует эффекты дважды.
+ * Настройки сервера меняются раз в месяц, спрашивать о них на каждый чих незачем.
+ */
+const HEALTH_TTL_MS = 60_000;
+let healthCache = null;
+let healthPending = null;
+
+export async function checkRecognitionAvailable({ force = false } = {}) {
+  if (!force && healthCache && Date.now() - healthCache.at < HEALTH_TTL_MS) {
+    return healthCache.value;
+  }
+  if (!force && healthPending) return healthPending;
+
+  healthPending = (async () => {
+    try {
+      const response = await fetch(`${PROXY_URL}/health`, { method: 'GET' });
+      if (!response.ok) return { available: false, reason: 'server' };
+      const data = await response.json();
+      return { available: Boolean(data.ready), reason: data.reason ?? null };
+    } catch {
+      return { available: false, reason: 'network' };
+    }
+  })();
+
   try {
-    const response = await fetch(`${PROXY_URL}/health`, { method: 'GET' });
-    if (!response.ok) return { available: false, reason: 'server' };
-    const data = await response.json();
-    return { available: Boolean(data.ready), reason: data.reason ?? null };
-  } catch {
-    return { available: false, reason: 'network' };
+    const value = await healthPending;
+    // Недоступность не кэшируем: сервер могли только что поднять,
+    // и человек не должен ждать минуту, чтобы приложение это заметило.
+    if (value.available) healthCache = { at: Date.now(), value };
+    return value;
+  } finally {
+    healthPending = null;
   }
 }

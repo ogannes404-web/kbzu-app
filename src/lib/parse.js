@@ -42,6 +42,17 @@ const SYNONYMS = {
   филе: 'chicken_breast',
   бедро: 'chicken_thigh',
   бедрышки: 'chicken_thigh',
+  // Ножки, голени и окорочка — тоже тёмное мясо, по жирности близки к бедру.
+  // Без них «куриные ножки» цеплялись за слово «куриная» и уезжали в грудку.
+  ножка: 'chicken_thigh',
+  ножки: 'chicken_thigh',
+  голень: 'chicken_thigh',
+  голени: 'chicken_thigh',
+  окорочок: 'chicken_thigh',
+  окорочка: 'chicken_thigh',
+  крыло: 'chicken_thigh',
+  крылья: 'chicken_thigh',
+  крылышки: 'chicken_thigh',
   говядина: 'beef_lean',
   мясо: 'beef_lean',
   фарш: 'beef_ground',
@@ -138,6 +149,8 @@ const SYNONYMS = {
   виноград: 'grapes',
   клубника: 'strawberry',
   черника: 'blueberry',
+  голубика: 'blueberry',
+  ежевика: 'blueberry',
   арбуз: 'watermelon',
   ананас: 'pineapple',
   персик: 'peach',
@@ -263,9 +276,15 @@ const FOOD_STEMS = FOODS.map((food) => ({
 }));
 
 const SYNONYM_STEMS = new Map();
+/** Основа → словарная форма синонима. Нужна, чтобы показывать «Голубика», а не «Голубики». */
+const SYNONYM_CANONICAL = new Map();
 for (const [phrase, id] of Object.entries(SYNONYMS)) {
   if (phrase.includes(' ')) continue;
-  SYNONYM_STEMS.set(stem(phrase), id);
+  const key = stem(phrase);
+  SYNONYM_STEMS.set(key, id);
+  // Первая встреченная форма и есть словарная: в словаре они записаны
+  // в именительном падеже единственного числа.
+  if (!SYNONYM_CANONICAL.has(key)) SYNONYM_CANONICAL.set(key, phrase);
 }
 
 /* ─────────────────────── разбор количества ─────────────────────── */
@@ -279,6 +298,12 @@ export function parseAmount(words) {
   let unit = null;
   let multiplier = null;
   const rest = [];
+  /*
+   * Слова, которые человек потратил на количество: «2», «полтарелки», «немного».
+   * Нужны экрану подтверждения — он показывает не только оценку в граммах,
+   * но и то, из чего она получена. Иначе непонятно, откуда взялись 50 г.
+   */
+  const amountWords = [];
 
   for (let i = 0; i < words.length; i += 1) {
     const word = words[i];
@@ -288,6 +313,7 @@ export function parseAmount(words) {
     if (fraction) {
       const denominator = Number(fraction[2]);
       if (denominator !== 0) value = Number(fraction[1]) / denominator;
+      amountWords.push(word);
       continue;
     }
 
@@ -295,6 +321,7 @@ export function parseAmount(words) {
     const numeric = word.match(/^(\d+(?:[.,]\d+)?)$/);
     if (numeric) {
       value = Number(numeric[1].replace(',', '.'));
+      amountWords.push(word);
       continue;
     }
 
@@ -305,24 +332,28 @@ export function parseAmount(words) {
       if (gluedUnit) {
         value = Number(glued[1].replace(',', '.'));
         unit = gluedUnit;
+        amountWords.push(word);
         continue;
       }
     }
 
     if (WORD_NUMBERS[word] !== undefined) {
       value = WORD_NUMBERS[word];
+      amountWords.push(word);
       continue;
     }
 
     const foundUnit = findUnit(word);
     if (foundUnit) {
       unit = foundUnit;
+      amountWords.push(word);
       continue;
     }
 
     const foundMultiplier = matchMultiplier(word);
     if (foundMultiplier) {
       multiplier = (multiplier ?? 1) * foundMultiplier.value;
+      amountWords.push(word);
       // «полтарелки» — множитель слитно с единицей.
       if (foundMultiplier.rest) {
         const restUnit = findUnit(foundMultiplier.rest);
@@ -335,7 +366,7 @@ export function parseAmount(words) {
     if (!STOP_WORDS.has(word)) rest.push(word);
   }
 
-  return { amount: { value, unit, multiplier: multiplier ?? 1 }, rest };
+  return { amount: { value, unit, multiplier: multiplier ?? 1, words: amountWords }, rest };
 }
 
 /** Ищет словесный множитель, в том числе сросшийся с единицей («полтарелки»). */
@@ -374,16 +405,28 @@ export function matchFood(words) {
   }
 
   // 2. Однословный синоним по основе: «греча», «картошка»
+  //
+  // Собираем ВСЕ слова, ведущие к тому же продукту, а не только первое.
+  // Иначе в «куриная грудка» засчитается лишь «куриная», слово «грудка»
+  // останется необъяснённым, и защита ниже отвергнет верное совпадение.
+  // Разные слова фразы могут вести к разным продуктам: в «куриные ножки»
+  // слово «куриные» указывает на грудку, а «ножки» — на бедро. Раньше цикл
+  // останавливался на первом попавшемся и всегда выбирал грудку. Теперь
+  // собираем всех кандидатов, а победителя определяет главное слово фразы.
+  const bySynonym = new Map();
   for (const word of words) {
     const id = SYNONYM_STEMS.get(stem(word));
-    if (id) {
-      const food = getFood(id);
-      // Уверенность выше максимума каталожного совпадения: при равном числе
-      // объяснённых слов разговорное название должно побеждать похожее по
-      // написанию блюдо из каталога.
-      if (food) candidates.push({ food, confidence: 0.96, matchedWords: 1, used: new Set([stem(word)]) });
-      break;
-    }
+    if (!id) continue;
+    if (!bySynonym.has(id)) bySynonym.set(id, new Set());
+    bySynonym.get(id).add(stem(word));
+  }
+
+  for (const [id, used] of bySynonym) {
+    const food = getFood(id);
+    // Уверенность выше максимума каталожного совпадения: при равном числе
+    // объяснённых слов разговорное название должно побеждать похожее по
+    // написанию блюдо из каталога.
+    if (food) candidates.push({ food, confidence: 0.96, matchedWords: used.size, used });
   }
 
   // 3. Совпадение основ с названиями каталога
@@ -421,18 +464,238 @@ export function matchFood(words) {
     });
   }
 
+  /*
+   * 4. Опечатки. Запускаем последним и только если точных совпадений нет:
+   * «нагетс», «наггет», «нагитс» должны находить наггетсы, но подменять
+   * уверенно опознанное блюдо похожим по написанию нельзя.
+   */
+  if (candidates.length === 0) {
+    for (const word of words) {
+      const wordStem = stem(word);
+      const fuzzy = fuzzyLookup(wordStem);
+      if (!fuzzy) continue;
+
+      const food = getFood(fuzzy.id);
+      if (!food) continue;
+
+      // Уверенность ниже точного совпадения и падает с числом правок:
+      // интерфейс должен показывать такую находку как предположение.
+      candidates.push({
+        food,
+        confidence: fuzzy.distance === 1 ? 0.75 : 0.6,
+        matchedWords: 1,
+        used: new Set([wordStem]),
+        corrected: true,
+      });
+      break;
+    }
+  }
+
   if (candidates.length === 0) return null;
 
+  /*
+   * Главное слово фразы — последнее значимое — решает спор кандидатов.
+   * В «куриные ножки» это «ножки», и побеждает бедро, а не грудка.
+   */
+  const head = headWord(words);
+  const headStem = head ? stem(head) : null;
+  const explainsHead = (candidate) =>
+    headStem ? [...candidate.used].some((usedStem) => stemsMatch(headStem, usedStem)) : false;
+
   /**
-   * Побеждает вариант, объясняющий больше слов запроса: «гречка с курицей» —
+   * Дальше побеждает вариант, объясняющий больше слов запроса: «гречка с курицей» —
    * это отдельное блюдо, а не просто гречка. При равенстве выигрывает синоним:
    * «пасты» — это макароны, а не пастила, и «макарон» — тоже макароны,
    * хотя в каталоге есть печенье с ровно таким же названием.
    */
   return candidates.reduce((a, b) => {
+    const aHead = explainsHead(a);
+    const bHead = explainsHead(b);
+    if (aHead !== bHead) return bHead ? b : a;
     if (b.matchedWords !== a.matchedWords) return b.matchedWords > a.matchedWords ? b : a;
     return b.confidence > a.confidence ? b : a;
   });
+}
+
+/**
+ * Расстояние редактирования между словами — сколько правок нужно, чтобы
+ * получить одно из другого. Используется для опечаток: «нагетс» → «наггетс».
+ *
+ * Считаем с ранним выходом: если минимум в строке уже больше допустимого,
+ * дальше можно не считать. На каталоге в четыре сотни позиций это заметно.
+ */
+export function editDistance(a, b, max = Infinity) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    let rowMin = i;
+
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const value = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
+      current.push(value);
+      if (value < rowMin) rowMin = value;
+    }
+
+    if (rowMin > max) return max + 1;
+    previous = current;
+  }
+
+  return previous[b.length];
+}
+
+/**
+ * Свёртка слова для сравнения опечаток.
+ *
+ * Русские описки почти всегда однотипны: путаница безударных гласных
+ * («малако» вместо «молоко») и удвоенные согласные («наггетс» / «нагетс»).
+ * Сводим и то и другое к одному виду — тогда такие ошибки дают нулевое
+ * расстояние, а бюджет правок остаётся для настоящих опечаток.
+ *
+ * Мягкий знак убираем: он почти не влияет на звучание, но добавляет правку.
+ */
+const VOWEL_FOLD = { о: 'а', я: 'а', е: 'и', э: 'и', ы: 'и', ю: 'у', ё: 'и' };
+
+export function fuzzyKey(word) {
+  let result = '';
+  let previous = '';
+
+  for (const char of String(word ?? '').toLowerCase()) {
+    if (char === 'ь' || char === 'ъ') continue;
+    const folded = VOWEL_FOLD[char] ?? char;
+    // Удвоенные согласные схлопываем: «наггетс» и «нагетс» становятся одним словом.
+    if (folded === previous) continue;
+    result += folded;
+    previous = folded;
+  }
+
+  return result;
+}
+
+/**
+ * Сколько опечаток прощаем в слове данной длины.
+ *
+ * Короткие слова не исправляем вовсе: «сыр» и «суп» отличаются одной буквой,
+ * и любая поблажка превратила бы одно в другое. Начиная с пяти букв риск
+ * случайного совпадения падает, и опечатки становится выгодно прощать.
+ */
+function typoBudget(length) {
+  // Три буквы не исправляем совсем: «сыр» и «суп» отличаются одной буквой,
+  // и любая поблажка превратила бы одно в другое.
+  if (length <= 3) return 0;
+  // С четырёх букв одна правка уже безопасна — так ловится «борш» → «борщ».
+  if (length <= 4) return 1;
+  return Math.min(2, Math.floor(length / 3));
+}
+
+/**
+ * Поиск продукта по слову с опечаткой.
+ *
+ * Ищем ближайшую основу среди синонимов и названий каталога. Если два разных
+ * продукта оказались на одинаковом расстоянии, отказываемся: угадывать между
+ * ними — то же самое, что подставить случайный.
+ */
+function fuzzyLookup(queryStem) {
+  const budget = typoBudget(queryStem.length);
+  if (budget === 0) return null;
+
+  const found = [];
+  const queryKey = fuzzyKey(queryStem);
+
+  const consider = (stemValue, foodId, fromSynonym) => {
+    const candidateKey = fuzzyKey(stemValue);
+    // Запрос целиком укладывается в кандидата — значит, человек
+    // просто пропустил буквы, а не написал другое слово.
+    const subsequence = isSubsequence(queryKey, candidateKey);
+
+    /*
+     * Пропущенным буквам даём больший бюджет. «Банн» после свёртки удвоенных
+     * согласных превращается в «бан», а до «банан» две правки — обычного
+     * бюджета не хватает. Но «бан» целиком лежит внутри «банан», и это
+     * достаточно надёжный признак, чтобы поверить.
+     *
+     * Послабление только для слов от четырёх букв: у совсем коротких
+     * бюджет нулевой намеренно, и открывать им лазейку нельзя.
+     */
+    const limit = subsequence && budget > 0 ? budget + 2 : budget;
+
+    const distance = editDistance(queryKey, candidateKey, limit);
+    if (distance > limit) return;
+
+    found.push({ foodId, distance, fromSynonym, stemValue, subsequence });
+  };
+
+  for (const [stemValue, foodId] of SYNONYM_STEMS) consider(stemValue, foodId, true);
+  for (const entry of FOOD_STEMS) {
+    for (const stemValue of entry.stems) consider(stemValue, entry.food.id, false);
+  }
+
+  if (found.length === 0) return null;
+
+  /*
+   * Разрешение ничьих.
+   *
+   * Отвергать любую ничью нельзя: «творг» одинаково близок к «Творог 5%»
+   * и «Творог 9%», но это один и тот же продукт с разной жирностью, а не
+   * двусмысленность. Поэтому выбираем осмысленно:
+   *   1. меньше правок;
+   *   2. синоним важнее каталога — он выверен вручную;
+   *   3. более общее название: «Гречка отварная» вместо «Гречка с курицей»,
+   *      потому что человек, ошибившийся в слове «гречка», имел в виду крупу;
+   *   4. при полном равенстве — первый по алфавиту, чтобы результат
+   *      не зависел от порядка обхода и был воспроизводим.
+   */
+  /*
+   * Пропущенные буквы стоят дешевле прочих правок.
+   *
+   * Сравнивать сначала по числу правок нельзя: «банн» отстоит от «манная»
+   * на одну правку, а от «банана» на две — и побеждала манная каша, хотя
+   * «бан» целиком лежит внутри «банана», а в «манной» первой буквы вовсе нет.
+   * Скидка в полторы правки делает пропуск букв весомее простой близости.
+   */
+  const score = (candidate) => candidate.distance - (candidate.subsequence ? 1.5 : 0);
+
+  found.sort((a, b) => {
+    if (score(a) !== score(b)) return score(a) - score(b);
+    if (a.fromSynonym !== b.fromSynonym) return a.fromSynonym ? -1 : 1;
+
+    const aWords = nameWordCount(a.foodId);
+    const bWords = nameWordCount(b.foodId);
+    if (aWords !== bWords) return aWords - bWords;
+
+    return a.foodId.localeCompare(b.foodId);
+  });
+
+  return { id: found[0].foodId, distance: found[0].distance };
+}
+
+/**
+ * Все ли буквы короткого слова встречаются в длинном в том же порядке.
+ *
+ * Признак самой частой описки — пропущенных букв. «Пемени» полностью
+ * укладывается в «пельмени», но не в «печенье»: буквы «м» там нет вовсе.
+ * Расстояние редактирования обе версии считает одинаково близкими,
+ * а этот признак разделяет их однозначно.
+ */
+function isSubsequence(short, long) {
+  if (short.length > long.length) return false;
+  let index = 0;
+  for (const char of long) {
+    if (char === short[index]) index += 1;
+    if (index === short.length) return true;
+  }
+  return index === short.length;
+}
+
+/** Сколько значимых слов в названии продукта — мера его обобщённости. */
+function nameWordCount(foodId) {
+  const food = getFood(foodId);
+  if (!food) return 99;
+  return normalize(food.name.ru).split(' ').filter((word) => word.length > 2).length;
 }
 
 /**
@@ -521,12 +784,74 @@ function leftoverWords(words, used) {
   return words.filter((word) => {
     if (STOP_WORDS.has(word)) return false;
     if (word.length <= 3) return false;
+
     const wordStem = stem(word);
     for (const usedStem of used ?? []) {
       if (stemsMatch(wordStem, usedStem)) return false;
     }
+
+    // Знакомое слово о еде — это уточнение, а не пропущенное блюдо.
+    // В «куриные ножки» слово «куриные» описывает те же ножки, и жаловаться
+    // на него не нужно. А вот «фалафель», которого в словаре нет, — настоящая
+    // потеря, и о ней сказать обязательно.
+    if (SYNONYM_STEMS.has(wordStem)) return false;
+
     return true;
   });
+}
+
+/**
+ * Главное слово фрагмента — последнее значимое.
+ *
+ * В русском определяемое слово почти всегда идёт последним: «куриные НОЖКИ»,
+ * «отварная ГРЕЧКА», «тыквенный СУП». Если найденный продукт не объясняет
+ * именно его, значит опознали определение, а не саму еду, и совпадение неверное.
+ */
+/** Слова человека как название позиции: «куриные ножки» → «Куриные ножки». */
+function userPhrase(words) {
+  const phrase = (words ?? []).filter((word) => !STOP_WORDS.has(word)).join(' ').trim();
+  if (phrase === '') return '';
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
+
+/**
+ * Название позиции для дневника.
+ *
+ * Если человек написал то же самое, что в каталоге, только в другом падеже
+ * («борща», «хлеба»), показываем каталожную форму — она грамотная. Если же
+ * он назвал что-то своё («куриные ножки» против «Куриное бедро»), оставляем
+ * ровно его слова: подменять формулировку нельзя, он должен узнавать свою запись.
+ */
+function displayName(words, food) {
+  const phrase = userPhrase(words);
+  if (phrase === '') return food.name.ru;
+
+  /*
+   * Одно слово — приводим к словарной форме: «голубики» → «Голубика».
+   * Только для однословных названий: во фразе из нескольких слов замена
+   * потеряет определение и «куриные ножки» превратятся в «Ножки».
+   */
+  if (words.length === 1) {
+    const canonical = SYNONYM_CANONICAL.get(stem(words[0]));
+    if (canonical) return canonical.charAt(0).toUpperCase() + canonical.slice(1);
+  }
+
+  const userStems = words.map(stem).filter((s) => s.length > 2);
+  const foodStems = normalize(food.name.ru).split(' ').map(stem).filter((s) => s.length > 2);
+
+  const isCaseFormOfCatalog =
+    userStems.length > 0 &&
+    userStems.every((userStem) => foodStems.some((foodStem) => stemsMatch(userStem, foodStem)));
+
+  return isCaseFormOfCatalog ? food.name.ru : phrase;
+}
+
+function headWord(words) {
+  for (let i = words.length - 1; i >= 0; i -= 1) {
+    const word = words[i];
+    if (!STOP_WORDS.has(word) && word.length > 3) return word;
+  }
+  return null;
 }
 
 function buildItem(fragment) {
@@ -535,13 +860,51 @@ function buildItem(fragment) {
   const match = matchFood(rest);
   if (!match) return null;
 
-  const grams = resolveGrams(match.food, amount);
+  /*
+   * Защита от подмены продукта.
+   *
+   * «Куриные ножки» опознавались как «Куриная грудка»: слово «куриные» вело
+   * к грудке, а «ножки» уходило в непонятое — но позиция всё равно добавлялась,
+   * с чужим названием и чужими жирами. Для счётчика калорий это худший исход:
+   * человек видит правдоподобные цифры и не догадывается, что съел другое.
+   *
+   * Поэтому если главное слово фразы не объяснено найденным продуктом —
+   * отказываемся от совпадения совсем. Пусть разберёт модель или уточнит человек.
+   */
+  const head = headWord(rest);
+  if (head) {
+    const headStem = stem(head);
+    const explained = [...(match.used ?? [])].some((usedStem) => stemsMatch(headStem, usedStem));
+    if (!explained) return null;
+  }
+
+  const grams = resolveGrams(match.food, amount, { words: rest });
   const nutrients = scaleByGrams(match.food.per100g, grams);
 
   return {
     id: `${match.food.id}-${Math.random().toString(36).slice(2, 8)}`,
     foodId: match.food.id,
-    name: match.food.name.ru,
+    /*
+     * Название — то, что написал человек, а не название продукта из каталога.
+     *
+     * Подменять формулировку нельзя: человек пишет «куриные ножки» и должен
+     * видеть в дневнике именно их. Каталожная запись — источник цифр, а не
+     * замена его словам; она остаётся рядом, в поле catalogName.
+     */
+    // Из названия исключаем непонятые слова: «фалафель в лаваше» не должен
+    // превращаться в позицию «Фалафель лаваше» — фалафель в неё не посчитан.
+    // Слово с опечаткой заменяем каталожным названием: человек написал
+    // «нагетс», и оставлять ошибку в дневнике незачем.
+    name: match.corrected
+      ? match.food.name.ru
+      : displayName(
+          rest.filter((word) => !leftoverWords(rest, match.used).includes(word)),
+          match.food,
+        ),
+    /** true — слово опознано с исправлением опечатки, уверенность ниже обычной. */
+    corrected: Boolean(match.corrected),
+    /** По какому продукту считались КБЖУ — показывается подписью под названием. */
+    catalogName: match.food.name.ru,
     emoji: match.food.emoji,
     grams,
     amount,

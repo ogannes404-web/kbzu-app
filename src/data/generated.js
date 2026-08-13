@@ -2,11 +2,11 @@
  * Точные нутриенты из USDA FoodData Central (CC0, public domain).
  *
  * СГЕНЕРИРОВАНО автоматически: npm run build:foods — руками не править.
- * Дата сборки: 2026-08-11T13:56:50.511Z
- * Найдено: 216 из 422
+ * Дата сборки: 2026-08-12T21:20:26.175Z
+ * Найдено: 200 из 422
  */
 
-export const GENERATED_AT = "2026-08-11T13:56:50.516Z";
+export const GENERATED_AT = "2026-08-12T21:20:26.179Z";
 
 export const GENERATED_FOODS = [
   {
@@ -39,48 +39,18 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "beef_lean",
-    "fdcId": 171205,
-    "usdaDescription": "Beef, chuck for stew, separable lean and fat, choice, cooked, braised",
-    "per100g": {
-      "protein": 32.5,
-      "fibre": 0,
-      "sodiumMg": 65,
-      "fat": 7.14,
-      "carbs": 0,
-      "calories": 194,
-      "sugars": 0,
-      "saturatedFat": 2.87
-    }
-  },
-  {
     "id": "beef_ground",
-    "fdcId": 169447,
-    "usdaDescription": "Beef, ground, patties, frozen, cooked, broiled",
+    "fdcId": 172161,
+    "usdaDescription": "Beef, ground, unspecified fat content, cooked",
     "per100g": {
-      "fat": 21.8,
+      "fat": 14.5,
+      "carbs": 0.62,
       "sugars": 0,
-      "protein": 23,
-      "sodiumMg": 77,
-      "calories": 295,
-      "saturatedFat": 8.8,
       "fibre": 0,
-      "carbs": 0
-    }
-  },
-  {
-    "id": "pork",
-    "fdcId": 167842,
-    "usdaDescription": "Pork, fresh, loin, top loin (roasts), boneless, separable lean and fat, cooked, roasted",
-    "per100g": {
-      "fibre": 0,
-      "sodiumMg": 46,
-      "saturatedFat": 2.84,
-      "protein": 26.4,
-      "fat": 8.82,
-      "carbs": 0,
-      "calories": 192,
-      "sugars": 0
+      "sodiumMg": 85,
+      "saturatedFat": 5.6,
+      "protein": 25.1,
+      "calories": 240
     }
   },
   {
@@ -159,17 +129,16 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "salmon",
-    "fdcId": 175168,
-    "usdaDescription": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+    "fdcId": 171998,
+    "usdaDescription": "Fish, salmon, Atlantic, wild, cooked, dry heat",
     "per100g": {
-      "sugars": 0,
-      "saturatedFat": 2.4,
-      "fat": 12.4,
-      "carbs": 0,
-      "protein": 22.1,
+      "protein": 25.4,
       "fibre": 0,
-      "sodiumMg": 61,
-      "calories": 206
+      "sodiumMg": 56,
+      "saturatedFat": 1.26,
+      "fat": 8.13,
+      "carbs": 0,
+      "calories": 182
     }
   },
   {
@@ -187,21 +156,6 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "cod",
-    "fdcId": 171956,
-    "usdaDescription": "Fish, cod, Atlantic, cooked, dry heat",
-    "per100g": {
-      "sugars": 0,
-      "calories": 105,
-      "fat": 0.86,
-      "carbs": 0,
-      "protein": 22.8,
-      "fibre": 0,
-      "sodiumMg": 78,
-      "saturatedFat": 0.17
-    }
-  },
-  {
     "id": "pollock",
     "fdcId": 173726,
     "usdaDescription": "Fish, pollock, Alaska, cooked",
@@ -212,35 +166,6 @@ export const GENERATED_FOODS = [
       "saturatedFat": 0.2,
       "fat": 1,
       "calories": 86.6
-    }
-  },
-  {
-    "id": "herring",
-    "fdcId": 175117,
-    "usdaDescription": "Fish, herring, Atlantic, cooked, dry heat",
-    "per100g": {
-      "fat": 11.6,
-      "saturatedFat": 2.62,
-      "protein": 23,
-      "sugars": 0,
-      "carbs": 0,
-      "calories": 203,
-      "fibre": 0,
-      "sodiumMg": 115
-    }
-  },
-  {
-    "id": "mackerel",
-    "fdcId": 175120,
-    "usdaDescription": "Fish, mackerel, Atlantic, cooked, dry heat",
-    "per100g": {
-      "protein": 23.8,
-      "fibre": 0,
-      "sodiumMg": 83,
-      "saturatedFat": 4.18,
-      "fat": 17.8,
-      "carbs": 0,
-      "calories": 262
     }
   },
   {
@@ -330,21 +255,6 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "yogurt_fruit",
-    "fdcId": 168091,
-    "usdaDescription": "Babyfood, mixed fruit juice with low fat yogurt",
-    "per100g": {
-      "calories": 74,
-      "protein": 2.4,
-      "fibre": 0.4,
-      "sodiumMg": 36,
-      "saturatedFat": 0.52,
-      "fat": 0.8,
-      "carbs": 14.7,
-      "sugars": 10.8
-    }
-  },
-  {
     "id": "mozzarella",
     "fdcId": 170845,
     "usdaDescription": "Cheese, mozzarella, whole milk",
@@ -390,21 +300,6 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "sour_cream_20",
-    "fdcId": 171257,
-    "usdaDescription": "Cream, sour, cultured",
-    "per100g": {
-      "sodiumMg": 31,
-      "protein": 2.44,
-      "saturatedFat": 10.1,
-      "sugars": 3.41,
-      "fat": 19.4,
-      "carbs": 4.63,
-      "calories": 198,
-      "fibre": 0
-    }
-  },
-  {
     "id": "cream_cheese",
     "fdcId": 173418,
     "usdaDescription": "Cheese, cream",
@@ -420,21 +315,6 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "oatmeal_dry",
-    "fdcId": 168872,
-    "usdaDescription": "Oat bran, raw",
-    "per100g": {
-      "fat": 7.03,
-      "carbs": 66.2,
-      "calories": 246,
-      "protein": 17.3,
-      "fibre": 15.4,
-      "sodiumMg": 4,
-      "saturatedFat": 1.33,
-      "sugars": 1.45
-    }
-  },
-  {
     "id": "buckwheat_cooked",
     "fdcId": 170686,
     "usdaDescription": "Buckwheat groats, roasted, cooked",
@@ -447,36 +327,6 @@ export const GENERATED_FOODS = [
       "protein": 3.38,
       "sodiumMg": 4,
       "saturatedFat": 0.13
-    }
-  },
-  {
-    "id": "rice_white_cooked",
-    "fdcId": 169711,
-    "usdaDescription": "Rice, white, glutinous, unenriched, cooked",
-    "per100g": {
-      "sugars": 0.05,
-      "fat": 0.19,
-      "carbs": 21.1,
-      "calories": 97,
-      "protein": 2.02,
-      "fibre": 1,
-      "sodiumMg": 5,
-      "saturatedFat": 0.04
-    }
-  },
-  {
-    "id": "rice_brown_cooked",
-    "fdcId": 173263,
-    "usdaDescription": "Rice, brown, parboiled, cooked, UNCLE BENS",
-    "per100g": {
-      "fat": 0.85,
-      "carbs": 31.3,
-      "sugars": 0.15,
-      "fibre": 1.7,
-      "sodiumMg": 4,
-      "saturatedFat": 0.21,
-      "protein": 3.09,
-      "calories": 147
     }
   },
   {
@@ -496,32 +346,31 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "pasta_cooked",
-    "fdcId": 169751,
-    "usdaDescription": "Pasta, cooked, enriched, with added salt",
+    "fdcId": 168900,
+    "usdaDescription": "Pasta, gluten-free, corn, cooked",
     "per100g": {
-      "protein": 5.8,
-      "fat": 0.93,
-      "sodiumMg": 131,
-      "saturatedFat": 0.18,
-      "carbs": 30.6,
-      "calories": 157,
-      "sugars": 0.56,
-      "fibre": 1.8
+      "saturatedFat": 0.1,
+      "protein": 2.63,
+      "fibre": 4.8,
+      "sodiumMg": 0,
+      "fat": 0.73,
+      "carbs": 27.9,
+      "calories": 126
     }
   },
   {
     "id": "bread_white",
-    "fdcId": 174925,
-    "usdaDescription": "Bread, white, commercially prepared, toasted",
+    "fdcId": 174924,
+    "usdaDescription": "Bread, white, commercially prepared (includes soft bread crumbs)",
     "per100g": {
-      "fat": 4,
-      "protein": 9,
-      "sodiumMg": 537,
-      "fibre": 2.9,
-      "saturatedFat": 0.76,
-      "sugars": 6.2,
-      "carbs": 54.5,
-      "calories": 290
+      "saturatedFat": 0.7,
+      "fibre": 2.7,
+      "fat": 3.33,
+      "carbs": 49.4,
+      "calories": 266,
+      "sugars": 5.67,
+      "protein": 8.85,
+      "sodiumMg": 490
     }
   },
   {
@@ -541,16 +390,17 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "potato_boiled",
-    "fdcId": 170439,
-    "usdaDescription": "Potatoes, boiled, cooked in skin, skin, without salt",
+    "fdcId": 168484,
+    "usdaDescription": "Sweet potato, cooked, boiled, without skin",
     "per100g": {
-      "fibre": 3.3,
-      "sodiumMg": 14,
-      "protein": 2.86,
+      "sugars": 5.74,
+      "carbs": 17.7,
+      "calories": 76,
       "saturatedFat": 0.03,
-      "fat": 0.1,
-      "carbs": 17.2,
-      "calories": 78
+      "sodiumMg": 27,
+      "protein": 1.37,
+      "fibre": 2.5,
+      "fat": 0.14
     }
   },
   {
@@ -645,14 +495,17 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "cucumber",
-    "fdcId": 2346406,
-    "usdaDescription": "Cucumber, with peel, raw",
+    "fdcId": 169225,
+    "usdaDescription": "Cucumber, peeled, raw",
     "per100g": {
-      "sodiumMg": 1.52,
-      "fat": 0.18,
-      "calories": 15.9,
-      "protein": 0.63,
-      "carbs": 2.95
+      "saturatedFat": 0.08,
+      "calories": 10,
+      "fibre": 0.7,
+      "sugars": 1.38,
+      "carbs": 2.16,
+      "sodiumMg": 2,
+      "fat": 0.16,
+      "protein": 0.59
     }
   },
   {
@@ -851,31 +704,32 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "avocado",
-    "fdcId": 171706,
-    "usdaDescription": "Avocados, raw, California",
+    "fdcId": 171707,
+    "usdaDescription": "Avocados, raw, Florida",
     "per100g": {
-      "fat": 15.4,
-      "sugars": 0.3,
-      "protein": 1.96,
-      "fibre": 6.8,
-      "sodiumMg": 8,
-      "carbs": 8.64,
-      "calories": 167,
-      "saturatedFat": 2.13
+      "sugars": 2.42,
+      "fat": 10.1,
+      "protein": 2.23,
+      "fibre": 5.6,
+      "sodiumMg": 2,
+      "saturatedFat": 1.96,
+      "carbs": 7.82,
+      "calories": 120
     }
   },
   {
     "id": "apple",
-    "fdcId": 1750340,
-    "usdaDescription": "Apples, fuji, with skin, raw",
+    "fdcId": 171689,
+    "usdaDescription": "Apples, raw, without skin",
     "per100g": {
-      "sodiumMg": 1.01,
-      "sugars": 13.3,
-      "fat": 0.16,
-      "fibre": 2.08,
-      "protein": 0.15,
-      "carbs": 15.7,
-      "calories": 64.7
+      "saturatedFat": 0.02,
+      "carbs": 12.8,
+      "calories": 48,
+      "sodiumMg": 0,
+      "fibre": 1.3,
+      "protein": 0.27,
+      "sugars": 10.1,
+      "fat": 0.13
     }
   },
   {
@@ -1097,17 +951,17 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "peanut_butter",
-    "fdcId": 172458,
-    "usdaDescription": "Peanut butter, smooth, reduced fat",
+    "fdcId": 174294,
+    "usdaDescription": "Peanut Butter, smooth (Includes foods for USDA's Food Distribution Program)",
     "per100g": {
-      "sugars": 9.28,
-      "fat": 34,
-      "carbs": 35.6,
-      "calories": 520,
-      "protein": 25.9,
-      "fibre": 5.2,
-      "sodiumMg": 540,
-      "saturatedFat": 5.76
+      "fat": 49.5,
+      "fibre": 5.7,
+      "sodiumMg": 476,
+      "protein": 21.9,
+      "sugars": 6.5,
+      "carbs": 24,
+      "calories": 588,
+      "saturatedFat": 9.52
     }
   },
   {
@@ -1187,17 +1041,17 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "tea",
-    "fdcId": 171946,
-    "usdaDescription": "Beverages, tea, hibiscus, brewed",
+    "fdcId": 174120,
+    "usdaDescription": "Beverages, tea, Oolong, brewed",
     "per100g": {
-      "sodiumMg": 4,
-      "sugars": 0,
-      "carbs": 0,
-      "fat": 0,
-      "calories": 0,
-      "saturatedFat": 0,
+      "protein": 0,
       "fibre": 0,
-      "protein": 0
+      "sodiumMg": 3,
+      "saturatedFat": 0,
+      "fat": 0,
+      "carbs": 0.15,
+      "calories": 1,
+      "sugars": 0
     }
   },
   {
@@ -1320,17 +1174,16 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "cake",
-    "fdcId": 174945,
-    "usdaDescription": "Cake, yellow, commercially prepared, with vanilla frosting",
+    "fdcId": 172710,
+    "usdaDescription": "Cake, yellow, prepared from recipe without frosting",
     "per100g": {
-      "fibre": 0.3,
-      "fat": 17.9,
-      "carbs": 56.2,
-      "calories": 391,
-      "sugars": 41.8,
-      "sodiumMg": 269,
-      "protein": 2.99,
-      "saturatedFat": 2.94
+      "fibre": 0.7,
+      "protein": 5.3,
+      "saturatedFat": 3.92,
+      "sodiumMg": 343,
+      "fat": 14.6,
+      "carbs": 53,
+      "calories": 361
     }
   },
   {
@@ -1425,31 +1278,32 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "fries",
-    "fdcId": 169267,
-    "usdaDescription": "Potatoes, frozen, french fried, par fried, extruded, unprepared",
+    "fdcId": 170698,
+    "usdaDescription": "Fast foods, potato, french fried in vegetable oil",
     "per100g": {
-      "saturatedFat": 4.54,
-      "sodiumMg": 490,
-      "protein": 2.83,
-      "carbs": 30.2,
-      "calories": 260,
-      "fat": 15,
-      "fibre": 2.9
+      "saturatedFat": 2.34,
+      "protein": 3.43,
+      "fibre": 3.8,
+      "sodiumMg": 210,
+      "fat": 14.7,
+      "carbs": 41.4,
+      "calories": 312,
+      "sugars": 0.3
     }
   },
   {
     "id": "pizza",
-    "fdcId": 170317,
-    "usdaDescription": "Pizza, cheese topping, regular crust, frozen, cooked",
+    "fdcId": 172047,
+    "usdaDescription": "LITTLE CAESARS 14\" Original Round Cheese Pizza, Regular Crust",
     "per100g": {
-      "fat": 12.3,
-      "protein": 10.4,
-      "fibre": 2.2,
-      "sodiumMg": 447,
-      "sugars": 3.57,
-      "carbs": 29,
-      "calories": 268,
-      "saturatedFat": 4.27
+      "protein": 13.4,
+      "fibre": 1.7,
+      "sodiumMg": 454,
+      "saturatedFat": 4.21,
+      "fat": 9.54,
+      "carbs": 31.5,
+      "calories": 265,
+      "sugars": 4.02
     }
   },
   {
@@ -1483,31 +1337,16 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "chicken_whole",
-    "fdcId": 173635,
-    "usdaDescription": "Chicken, roasting, meat and skin, cooked, roasted",
+    "fdcId": 172394,
+    "usdaDescription": "Chicken, roasting, meat and skin and giblets and neck, raw",
     "per100g": {
-      "protein": 24,
-      "saturatedFat": 3.74,
+      "saturatedFat": 4.41,
       "fibre": 0,
-      "sodiumMg": 73,
-      "fat": 13.4,
-      "carbs": 0,
-      "calories": 223
-    }
-  },
-  {
-    "id": "chicken_wings",
-    "fdcId": 173630,
-    "usdaDescription": "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted",
-    "per100g": {
-      "fat": 16.9,
-      "calories": 254,
-      "protein": 23.8,
-      "sodiumMg": 98,
-      "saturatedFat": 4.98,
-      "fibre": 0,
-      "carbs": 0,
-      "sugars": 0
+      "sodiumMg": 69,
+      "protein": 17.1,
+      "fat": 15.5,
+      "carbs": 0.09,
+      "calories": 213
     }
   },
   {
@@ -1556,21 +1395,6 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "beef_steak",
-    "fdcId": 171785,
-    "usdaDescription": "Beef, shoulder steak, boneless, separable lean and fat, trimmed to 0\" fat, choice, cooked, grilled",
-    "per100g": {
-      "fibre": 0,
-      "sodiumMg": 67,
-      "protein": 28.2,
-      "fat": 7.25,
-      "carbs": 0,
-      "saturatedFat": 3.09,
-      "calories": 186,
-      "sugars": 0
-    }
-  },
-  {
     "id": "beef_tongue",
     "fdcId": 170598,
     "usdaDescription": "Beef, variety meats and by-products, tongue, cooked, simmered",
@@ -1583,21 +1407,6 @@ export const GENERATED_FOODS = [
       "calories": 284,
       "fibre": 0,
       "saturatedFat": 8.12
-    }
-  },
-  {
-    "id": "pork_ribs",
-    "fdcId": 167896,
-    "usdaDescription": "Pork, fresh, loin, country-style ribs, separable lean and fat, cooked, braised",
-    "per100g": {
-      "protein": 26.5,
-      "fibre": 0,
-      "sodiumMg": 58,
-      "saturatedFat": 6.3,
-      "fat": 17.7,
-      "carbs": 0,
-      "calories": 273,
-      "sugars": 0
     }
   },
   {
@@ -1660,31 +1469,30 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "perch",
-    "fdcId": 175126,
-    "usdaDescription": "Fish, ocean perch, Atlantic, cooked, dry heat",
+    "fdcId": 173679,
+    "usdaDescription": "Fish, perch, mixed species, cooked, dry heat",
     "per100g": {
-      "protein": 18.5,
-      "fibre": 0,
-      "sodiumMg": 347,
-      "saturatedFat": 0.33,
-      "fat": 1.87,
+      "fat": 1.18,
       "carbs": 0,
-      "calories": 96,
-      "sugars": 0
+      "calories": 117,
+      "fibre": 0,
+      "sodiumMg": 79,
+      "protein": 24.9,
+      "saturatedFat": 0.24
     }
   },
   {
     "id": "pike",
-    "fdcId": 175127,
-    "usdaDescription": "Fish, pike, northern, cooked, dry heat",
+    "fdcId": 171997,
+    "usdaDescription": "Fish, pike, walleye, cooked, dry heat",
     "per100g": {
-      "fat": 0.88,
+      "fat": 1.56,
       "carbs": 0,
-      "calories": 113,
-      "protein": 24.7,
+      "calories": 119,
+      "protein": 24.5,
       "fibre": 0,
-      "sodiumMg": 49,
-      "saturatedFat": 0.15
+      "sodiumMg": 65,
+      "saturatedFat": 0.32
     }
   },
   {
@@ -2093,21 +1901,6 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "muesli",
-    "fdcId": 169075,
-    "usdaDescription": "Cereals ready-to-eat, ALPEN",
-    "per100g": {
-      "fat": 3.3,
-      "carbs": 75.7,
-      "calories": 352,
-      "saturatedFat": 0.5,
-      "fibre": 9.1,
-      "protein": 11.2,
-      "sugars": 20,
-      "sodiumMg": 27
-    }
-  },
-  {
     "id": "crackers_salt",
     "fdcId": 175059,
     "usdaDescription": "Crackers, wheat, low salt",
@@ -2253,6 +2046,21 @@ export const GENERATED_FOODS = [
     }
   },
   {
+    "id": "sweet_potato",
+    "fdcId": 168484,
+    "usdaDescription": "Sweet potato, cooked, boiled, without skin",
+    "per100g": {
+      "sugars": 5.74,
+      "carbs": 17.7,
+      "calories": 76,
+      "saturatedFat": 0.03,
+      "sodiumMg": 27,
+      "protein": 1.37,
+      "fibre": 2.5,
+      "fat": 0.14
+    }
+  },
+  {
     "id": "garlic",
     "fdcId": 1104647,
     "usdaDescription": "Garlic, raw",
@@ -2353,17 +2161,17 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "olives_green",
-    "fdcId": 332791,
-    "usdaDescription": "Olives, green, Manzanilla, stuffed with pimiento",
+    "fdcId": 169096,
+    "usdaDescription": "Olives, pickled, canned or bottled, green",
     "per100g": {
-      "sodiumMg": 1620,
-      "fat": 12.9,
-      "fibre": 4,
-      "sugars": 0,
-      "protein": 1.15,
-      "carbs": 4.32,
-      "saturatedFat": 2.3,
-      "calories": 130
+      "fat": 15.3,
+      "sugars": 0.54,
+      "fibre": 3.3,
+      "sodiumMg": 1560,
+      "protein": 1.03,
+      "carbs": 3.84,
+      "calories": 145,
+      "saturatedFat": 2.03
     }
   },
   {
@@ -2514,21 +2322,6 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "persimmon",
-    "fdcId": 169941,
-    "usdaDescription": "Persimmons, japanese, raw",
-    "per100g": {
-      "saturatedFat": 0.02,
-      "sugars": 12.5,
-      "protein": 0.58,
-      "fibre": 3.6,
-      "sodiumMg": 1,
-      "fat": 0.19,
-      "carbs": 18.6,
-      "calories": 70
-    }
-  },
-  {
     "id": "fig",
     "fdcId": 173021,
     "usdaDescription": "Figs, raw",
@@ -2571,21 +2364,6 @@ export const GENERATED_FOODS = [
       "saturatedFat": 0.08,
       "carbs": 10.8,
       "calories": 43
-    }
-  },
-  {
-    "id": "lemon",
-    "fdcId": 167747,
-    "usdaDescription": "Lemon juice, raw",
-    "per100g": {
-      "protein": 0.35,
-      "saturatedFat": 0.04,
-      "fibre": 0.3,
-      "sodiumMg": 1,
-      "sugars": 2.52,
-      "fat": 0.24,
-      "carbs": 6.9,
-      "calories": 22
     }
   },
   {
@@ -2722,31 +2500,27 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "pine_nuts",
-    "fdcId": 170591,
-    "usdaDescription": "Nuts, pine nuts, dried",
+    "fdcId": 2346392,
+    "usdaDescription": "Nuts, pine nuts, raw",
     "per100g": {
-      "sugars": 3.59,
-      "fat": 68.4,
-      "protein": 13.7,
-      "fibre": 3.7,
-      "sodiumMg": 2,
-      "saturatedFat": 4.9,
-      "carbs": 13.1,
-      "calories": 673
+      "sodiumMg": 0,
+      "fat": 61.3,
+      "fibre": 3.94,
+      "carbs": 18.6,
+      "protein": 15.7,
+      "calories": 689
     }
   },
   {
     "id": "chia",
-    "fdcId": 170554,
-    "usdaDescription": "Seeds, chia seeds, dried",
+    "fdcId": 2710819,
+    "usdaDescription": "Chia seeds, dry, raw",
     "per100g": {
-      "protein": 16.5,
-      "fibre": 34.4,
-      "sodiumMg": 16,
-      "saturatedFat": 3.33,
-      "fat": 30.7,
-      "carbs": 42.1,
-      "calories": 486
+      "sodiumMg": 0,
+      "fat": 32.9,
+      "protein": 17,
+      "carbs": 38.3,
+      "calories": 517
     }
   },
   {
@@ -2779,17 +2553,16 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "sesame",
-    "fdcId": 170150,
-    "usdaDescription": "Seeds, sesame seeds, whole, dried",
+    "fdcId": 170191,
+    "usdaDescription": "Seeds, sesame butter, paste",
     "per100g": {
-      "sugars": 0.3,
-      "protein": 17.7,
-      "fibre": 11.8,
-      "sodiumMg": 11,
-      "saturatedFat": 6.96,
-      "fat": 49.7,
-      "carbs": 23.4,
-      "calories": 573
+      "carbs": 24,
+      "calories": 586,
+      "fat": 50.9,
+      "fibre": 5.5,
+      "sodiumMg": 12,
+      "saturatedFat": 7.12,
+      "protein": 18.1
     }
   },
   {
@@ -2880,17 +2653,17 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "pesto",
-    "fdcId": 171582,
-    "usdaDescription": "Sauce, pesto, CLASSICO, basil pesto, ready-to-serve",
+    "fdcId": 171579,
+    "usdaDescription": "Sauce, pesto, ready-to-serve, refrigerated",
     "per100g": {
-      "protein": 4.16,
-      "fibre": 2.1,
-      "sodiumMg": 1030,
-      "saturatedFat": 6.72,
-      "fat": 36.4,
-      "carbs": 6.93,
-      "calories": 372,
-      "sugars": 2.6
+      "fat": 37.6,
+      "carbs": 10.1,
+      "calories": 418,
+      "sugars": 6.33,
+      "protein": 9.83,
+      "fibre": 1.8,
+      "sodiumMg": 603,
+      "saturatedFat": 7.07
     }
   },
   {
@@ -2969,48 +2742,33 @@ export const GENERATED_FOODS = [
     }
   },
   {
-    "id": "hot_chocolate",
-    "fdcId": 171277,
-    "usdaDescription": "Milk, chocolate beverage, hot cocoa, homemade",
-    "per100g": {
-      "fibre": 1,
-      "fat": 2.34,
-      "carbs": 10.7,
-      "calories": 77,
-      "sugars": 9.66,
-      "saturatedFat": 1.43,
-      "protein": 3.52,
-      "sodiumMg": 44
-    }
-  },
-  {
     "id": "green_tea",
-    "fdcId": 171910,
-    "usdaDescription": "Beverages, tea, green, brewed, decaffeinated",
+    "fdcId": 171917,
+    "usdaDescription": "Beverages, tea, green, brewed, regular",
     "per100g": {
-      "protein": 0,
-      "fibre": 0,
-      "sodiumMg": 0,
-      "saturatedFat": 0,
       "fat": 0,
       "carbs": 0,
-      "calories": 0,
-      "sugars": 0
+      "calories": 1,
+      "sugars": 0,
+      "protein": 0.22,
+      "fibre": 0,
+      "sodiumMg": 1,
+      "saturatedFat": 0
     }
   },
   {
     "id": "smoothie",
-    "fdcId": 168208,
-    "usdaDescription": "Fruit juice smoothie, ODWALLA, ORIGINAL SUPERFOOD",
+    "fdcId": 168206,
+    "usdaDescription": "Fruit juice smoothie, NAKED JUICE, BLUE MACHINE",
     "per100g": {
-      "saturatedFat": 0.11,
-      "protein": 0.63,
-      "fibre": 0.6,
-      "sodiumMg": 3,
-      "fat": 0.36,
-      "carbs": 11.5,
-      "calories": 50,
-      "sugars": 10.2
+      "fat": 0,
+      "carbs": 16.7,
+      "calories": 71,
+      "sugars": 12.1,
+      "protein": 0.42,
+      "fibre": 2.9,
+      "sodiumMg": 4,
+      "saturatedFat": 0
     }
   },
   {
@@ -3030,32 +2788,32 @@ export const GENERATED_FOODS = [
   },
   {
     "id": "juice_apple",
-    "fdcId": 170959,
-    "usdaDescription": "Babyfood, juice, apple",
+    "fdcId": 171351,
+    "usdaDescription": "Babyfood, apple-banana juice",
     "per100g": {
-      "saturatedFat": 0.02,
-      "sugars": 10.7,
-      "sodiumMg": 8,
-      "protein": 0,
-      "fibre": 0.1,
+      "sugars": 11,
+      "calories": 51,
       "fat": 0.1,
-      "carbs": 11.7,
-      "calories": 47
+      "carbs": 12.3,
+      "protein": 0.2,
+      "saturatedFat": 0.02,
+      "sodiumMg": 4,
+      "fibre": 0.2
     }
   },
   {
     "id": "juice_tomato",
-    "fdcId": 170051,
-    "usdaDescription": "Tomatoes, red, ripe, canned, packed in tomato juice",
+    "fdcId": 167708,
+    "usdaDescription": "Tomato and vegetable juice, low sodium",
     "per100g": {
-      "sodiumMg": 115,
-      "sugars": 2.55,
-      "fat": 0.25,
-      "carbs": 3.47,
-      "calories": 16,
-      "saturatedFat": 0.03,
-      "fibre": 1.9,
-      "protein": 0.79
+      "protein": 0.6,
+      "fibre": 0.8,
+      "saturatedFat": 0.01,
+      "fat": 0.1,
+      "carbs": 4.59,
+      "calories": 22,
+      "sodiumMg": 58,
+      "sugars": 3.28
     }
   },
   {
@@ -3071,6 +2829,20 @@ export const GENERATED_FOODS = [
       "carbs": 2.6,
       "protein": 0.07,
       "calories": 82
+    }
+  },
+  {
+    "id": "muffin",
+    "fdcId": 172764,
+    "usdaDescription": "Muffins, plain, prepared from recipe, made with low fat (2%) milk",
+    "per100g": {
+      "fat": 11.4,
+      "carbs": 41.4,
+      "calories": 296,
+      "protein": 6.9,
+      "fibre": 2.7,
+      "sodiumMg": 467,
+      "saturatedFat": 2.16
     }
   },
   {
@@ -3161,21 +2933,6 @@ export const GENERATED_FOODS = [
       "protein": 12.9,
       "fibre": 14.5,
       "sodiumMg": 8
-    }
-  },
-  {
-    "id": "popcorn_caramel",
-    "fdcId": 167551,
-    "usdaDescription": "Snacks, popcorn, caramel-coated, with peanuts",
-    "per100g": {
-      "sugars": 45.4,
-      "sodiumMg": 177,
-      "fibre": 3.8,
-      "protein": 6.4,
-      "saturatedFat": 1.04,
-      "fat": 7.8,
-      "carbs": 80.7,
-      "calories": 400
     }
   }
 ];

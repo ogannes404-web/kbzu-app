@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseMeal, parseAmount, matchFood, stem } from './parse.js';
+import { parseMeal, parseAmount, matchFood, stem, fuzzyKey, editDistance } from './parse.js';
 import { resolveGrams, findUnit, defaultPortion, unitWeight } from './portions.js';
 import { getFood } from './foods.js';
 
@@ -191,6 +191,180 @@ describe('несколько блюд в одной фразе', () => {
 
   it('перенос строки как разделитель', () => {
     expect(parseMeal('овсянка\nбанан\nкофе').items).toHaveLength(3);
+  });
+});
+
+/**
+ * Три ошибки, найденные пользователем при живой проверке.
+ * Каждая приводила к тому, что в дневник попадала не та еда.
+ */
+describe('замечания с живой проверки', () => {
+  it('«куриные ножки» не подменяются куриной грудкой', () => {
+    const item = firstItem('куриные ножки');
+    expect(item.foodId).not.toBe('chicken_breast');
+    expect(item.foodId).toBe('chicken_thigh');
+  });
+
+  it('у ножек жирность тёмного мяса, а не постной грудки', () => {
+    const legs = firstItem('куриные ножки');
+    const breast = firstItem('куриная грудка');
+    // На одинаковой порции ножки должны быть заметно жирнее.
+    expect(legs.fat / legs.grams).toBeGreaterThan((breast.fat / breast.grams) * 2);
+  });
+
+  it('название остаётся тем, что написал человек', () => {
+    expect(firstItem('куриные ножки').name).toBe('Куриные ножки');
+    expect(firstItem('крылышки').name).toBe('Крылышки');
+  });
+
+  it('рядом сохраняется продукт, по которому считали', () => {
+    expect(firstItem('куриные ножки').catalogName).toBe('Куриное бедро');
+  });
+
+  it('падежная форма показывается в именительном, а не в родительном', () => {
+    expect(firstItem('полтарелки борща').name).toBe('Борщ');
+    // Именно «Хлеб», а не «Хлеб белый»: человек написал просто «хлеба»,
+    // и уточнять за него сорт незачем. Какой продукт взят для расчёта,
+    // видно подписью «по данным: хлеб белый».
+    expect(firstItem('2 куска хлеба').name).toBe('Хлеб');
+    expect(firstItem('2 куска хлеба').catalogName).toBe('Хлеб белый');
+  });
+
+  it('один наггетс — это одна штука, а не порция', () => {
+    expect(gramsOf('наггетс')).toBe(18);
+  });
+
+  it('наггетсы во множественном — по-прежнему порция', () => {
+    expect(gramsOf('наггетсы')).toBe(110);
+  });
+
+  it('правило штучности не ломает блюда и крупы', () => {
+    expect(gramsOf('гречка с курицей')).toBe(300);
+    expect(gramsOf('много макарон')).toBe(375);
+    expect(gramsOf('пельмени')).toBe(250);
+  });
+
+  it('одно яйцо — 55 г, два яйца — 110 г', () => {
+    expect(gramsOf('яйцо')).toBe(55);
+    expect(gramsOf('два яйца')).toBe(110);
+  });
+
+  it('вся фраза целиком разбирается без ложных пропусков', () => {
+    const result = parseMeal('2 куриные ножки и наггетс');
+    expect(result.items).toHaveLength(2);
+    expect(result.unmatched).toEqual([]);
+    expect(result.items[0].name).toBe('Куриные ножки');
+    // Две ножки — это 2 × 90 г съедобной части. Раньше здесь было 300 г:
+    // за штуку бралась порция мяса из категории, и «две ножки» превращались
+    // в две полноценные порции — вдвое больше съеденного.
+    expect(result.items[0].grams).toBe(180);
+    expect(result.items[1].grams).toBe(18);
+  });
+
+  it('штучное мясо считается по весу куска, а не по порции', () => {
+    expect(gramsOf('куриная ножка')).toBe(90);
+    expect(gramsOf('2 куриные ножки')).toBe(180);
+    expect(gramsOf('3 котлеты')).toBe(270);
+  });
+});
+
+describe('опечатки', () => {
+  const nameOf = (text) => parseMeal(text).items[0]?.name ?? null;
+
+  it('удвоенные и пропущенные согласные', () => {
+    expect(nameOf('нагетс')).toBe('Наггетсы');
+    expect(nameOf('наггет')).toBe('Наггетсы');
+    expect(nameOf('нагитс')).toBe('Наггетсы');
+  });
+
+  it('путаница безударных гласных', () => {
+    expect(nameOf('малако')).toBe('Молоко 2.5%');
+    expect(nameOf('сасиски')).toBe('Сосиски');
+    expect(nameOf('смитана')).toBe('Сметана 20%');
+    expect(nameOf('кефер')).toBe('Кефир 1%');
+    expect(nameOf('агурец')).toBe('Огурец');
+  });
+
+  it('пропущенные и лишние буквы', () => {
+    expect(nameOf('ябоко')).toBe('Яблоко');
+    expect(nameOf('помидр')).toBe('Помидор');
+    expect(nameOf('апельсн')).toBe('Апельсин');
+    expect(nameOf('борш')).toBe('Борщ');
+    expect(nameOf('овсянака')).toBe('Овсянка на воде');
+  });
+
+  /**
+   * Два случая, на которых метод сначала ошибался. Оба — пропущенные буквы:
+   * запрос целиком укладывается в верное слово, но до неверного правок меньше.
+   *   «пемени» → печенье вместо пельменей (буквы «м» в печенье нет вовсе)
+   *   «банн»   → манная каша вместо банана (первой буквы в манной нет)
+   * Признак вложенности решает оба; без него они возвращаются.
+   */
+  it('пропущенные буквы важнее простой близости', () => {
+    expect(nameOf('пемени')).toBe('Пельмени');
+    expect(nameOf('банн')).toBe('Банан');
+  });
+
+  it('исправленные позиции помечаются флагом', () => {
+    expect(parseMeal('нагетс').items[0].corrected).toBe(true);
+    expect(parseMeal('наггетсы').items[0].corrected).toBe(false);
+  });
+
+  it('уверенность у исправленных ниже, чем у точных', () => {
+    const exact = parseMeal('наггетсы').items[0].confidence;
+    const fuzzy = parseMeal('нагитс').items[0].confidence;
+    expect(fuzzy).toBeLessThan(exact);
+  });
+
+  /**
+   * Короткие слова не исправляем: «сыр» и «суп» отличаются одной буквой,
+   * и поблажка превратила бы одно в другое.
+   */
+  it('короткие слова не подменяются похожими', () => {
+    expect(nameOf('сыр')).toBe('Сыр');
+    expect(nameOf('суп')).toBe('Суп');
+    expect(nameOf('рис')).toBe('Рис');
+    expect(nameOf('лук')).toBe('Лук');
+  });
+
+  it('точное совпадение не подменяется исправлением', () => {
+    expect(nameOf('гречка')).toContain('Гречка');
+    expect(parseMeal('гречка').items[0].corrected).toBe(false);
+  });
+
+  it('полная белиберда не превращается в еду', () => {
+    expect(parseMeal('ыфваплдж').items).toHaveLength(0);
+    expect(parseMeal('кщшгнеор').items).toHaveLength(0);
+  });
+});
+
+describe('fuzzyKey', () => {
+  it('схлопывает удвоенные согласные', () => {
+    expect(fuzzyKey('наггетс')).toBe(fuzzyKey('нагетс'));
+  });
+
+  it('сводит путаницу безударных гласных', () => {
+    // «о» и «а» сводятся к «а», «е» и «ы» — к «и».
+    expect(fuzzyKey('молоко')).toBe(fuzzyKey('малако'));
+    expect(fuzzyKey('кефир')).toBe(fuzzyKey('кефер'));
+    expect(fuzzyKey('огурец')).toBe(fuzzyKey('агурец'));
+  });
+
+  it('убирает мягкий знак', () => {
+    expect(fuzzyKey('пельмени')).toBe(fuzzyKey('пелмени'));
+  });
+});
+
+describe('editDistance', () => {
+  it('считает число правок', () => {
+    expect(editDistance('кот', 'кот')).toBe(0);
+    expect(editDistance('кот', 'код')).toBe(1);
+    expect(editDistance('кот', 'крот')).toBe(1);
+    expect(editDistance('', 'кот')).toBe(3);
+  });
+
+  it('прерывается при превышении предела', () => {
+    expect(editDistance('абвгде', 'ёжзийк', 2)).toBeGreaterThan(2);
   });
 });
 

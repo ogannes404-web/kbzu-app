@@ -242,8 +242,16 @@ export function MealDetail({ entry, date, onClose }) {
 
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] text-ink">{ingredient.name}</span>
-                <span className="block text-[12px] text-muted">
+                <span className="block truncate text-[12px] text-muted">
                   {ingredient.grams} {t('common.grams')}
+                  {/*
+                    Показываем, по какому продукту посчитаны цифры, если он назван
+                    иначе, чем написал человек. Иначе непонятно, откуда взялись
+                    калории у «куриных ножек», и ошибку в подборе не заметить.
+                  */}
+                  {ingredient.catalogName && ingredient.catalogName !== ingredient.name && (
+                    <span> · {t('meal.countedAs', { name: ingredient.catalogName.toLowerCase() })}</span>
+                  )}
                 </span>
               </span>
 

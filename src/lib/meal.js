@@ -71,6 +71,8 @@ export function buildMeal(items, { name, photo, source = 'text', createdAt = new
     id: item.id ?? `ing-${index}-${Math.random().toString(36).slice(2, 8)}`,
     foodId: item.foodId ?? null,
     name: item.name ?? '',
+    /** Продукт каталога, по которому взяты цифры. Показывается, если отличается от названия. */
+    catalogName: item.catalogName ?? null,
     grams: Math.round(Math.max(0, toNumber(item.grams, 0))),
     calories: Math.round(Math.max(0, toNumber(item.calories, 0))),
     protein: Math.round(Math.max(0, toNumber(item.protein, 0))),

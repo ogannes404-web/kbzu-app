@@ -20,6 +20,7 @@ import { MealDetail } from './screens/MealDetail.jsx';
 import { Stats } from './screens/Stats.jsx';
 import { Splash } from './components/Splash.jsx';
 import { startOfDay } from './lib/calc.js';
+import { logScreen } from './lib/devlog.js';
 
 export function App() {
   const { state, dispatch, t } = useApp();
@@ -33,6 +34,12 @@ export function App() {
   useEffect(() => {
     initTelegram();
   }, []);
+
+  // Отмечаем в журнале отладки, на каком экране находится человек.
+  // В собранном приложении logScreen — пустая функция.
+  useEffect(() => {
+    logScreen(screen.name, screen.entry ? { detail: screen.entry.name } : undefined);
+  }, [screen]);
 
   if (booting) return <Splash onDone={() => setBooting(false)} />;
 

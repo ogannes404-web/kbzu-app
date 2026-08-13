@@ -30,13 +30,54 @@ import { SEED_FOODS } from '../src/data/seed.js';
  * что расходится слишком сильно: лучше оставить проверенные данные, чем подставить
  * правдоподобную чушь.
  */
-function isPlausible(seed, found) {
+/**
+ * Слова, которые ничего не говорят о том, что это за продукт.
+ * Совпадение только по ним не считается совпадением.
+ */
+const NOISE_WORDS = new Set([
+  'raw', 'cooked', 'fresh', 'frozen', 'canned', 'dried', 'boiled', 'fried', 'baked',
+  'roasted', 'grilled', 'steamed', 'prepared', 'commercially', 'without', 'with',
+  'added', 'salt', 'water', 'oil', 'plain', 'regular', 'light', 'whole', 'ready',
+  'serve', 'mix', 'type', 'style', 'from', 'and', 'the', 'all', 'meat', 'only',
+]);
+
+function significantWords(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((word) => word.length >= 4 && !NOISE_WORDS.has(word));
+}
+
+/**
+ * Совпадает ли найденное описание с тем, что мы искали, по смыслу названия.
+ *
+ * Без этой проверки «Овсянка (сухая)» получила данные овсяных ОТРУБЕЙ:
+ * цифры были достаточно близки, чтобы пройти числовую сверку, но это другой
+ * продукт — 246 ккал против 380. Числа лгут тише, чем названия.
+ */
+function nameMatches(seed, description) {
+  const wanted = significantWords(seed.name.en);
+  if (wanted.length === 0) return true;
+
+  const found = significantWords(description);
+  if (found.length === 0) return false;
+
+  return wanted.some((word) =>
+    found.some((other) => other === word || other.startsWith(word) || word.startsWith(other)),
+  );
+}
+
+function isPlausible(seed, found, description = '') {
   const checks = [];
+
+  if (!nameMatches(seed, description)) {
+    checks.push(`название «${description}» не про «${seed.name.en}»`);
+  }
 
   const seedKcal = seed.per100g.calories;
   if (seedKcal > 20) {
     const drift = Math.abs(found.calories - seedKcal) / seedKcal;
-    if (drift > 0.35) checks.push(`калории ${found.calories} против ${seedKcal} (${Math.round(drift * 100)}%)`);
+    if (drift > 0.25) checks.push(`калории ${found.calories} против ${seedKcal} (${Math.round(drift * 100)}%)`);
   } else if (Math.abs(found.calories - seedKcal) > 25) {
     checks.push(`калории ${found.calories} против ${seedKcal}`);
   }
@@ -100,7 +141,8 @@ async function fetchFood(query, attempt = 1) {
   url.searchParams.set('api_key', API_KEY);
   url.searchParams.set('query', query);
   url.searchParams.set('dataType', 'Foundation,SR Legacy');
-  url.searchParams.set('pageSize', '1');
+  // Берём несколько результатов, чтобы выбрать самый обобщённый, а не первый попавшийся.
+  url.searchParams.set('pageSize', '10');
   // Требуем все слова запроса: иначе «Orange juice, raw» находит «Orange peel, raw».
   url.searchParams.set('requireAllWords', 'true');
 
@@ -118,7 +160,35 @@ async function fetchFood(query, attempt = 1) {
   }
 
   const data = await response.json();
-  return data?.foods?.[0] ?? null;
+  return pickMostGeneric(data?.foods ?? []);
+}
+
+/**
+ * Из нескольких находок выбираем самую обобщённую.
+ *
+ * Поиск ставит первым не самое общее, а самое «релевантное» по своим меркам:
+ * по запросу «Apple, raw» первым пришло «Apples, fuji, with skin, raw» —
+ * сорт фудзи слаще обычного яблока, 65 ккал против 52. Человек пишет «яблоко»,
+ * а не «яблоко сорта фудзи», поэтому нам нужна усреднённая запись.
+ *
+ * Обобщённость меряем длиной описания: чем меньше уточнений через запятую,
+ * тем более общая запись. «Apples, raw» короче, чем «Apples, fuji, with skin, raw».
+ */
+function pickMostGeneric(foods) {
+  if (foods.length === 0) return null;
+
+  const scored = foods.map((food) => {
+    const description = String(food.description ?? '');
+    return {
+      food,
+      // Уточнения через запятую и общая длина — обе метрики говорят об одном.
+      parts: description.split(',').length,
+      length: description.length,
+    };
+  });
+
+  scored.sort((a, b) => a.parts - b.parts || a.length - b.length);
+  return scored[0].food;
 }
 
 /** Из ответа USDA достаём только нужные нутриенты, всё на 100 г. */
@@ -172,7 +242,7 @@ async function main() {
           failures.push({ id: seed.id, reason: 'неполные нутриенты' });
           console.log(`${position} ✗ ${seed.name.ru} — неполные данные`);
         } else {
-          const plausible = isPlausible(seed, per100g);
+          const plausible = isPlausible(seed, per100g, usdaFood.description);
           if (!plausible.ok) {
             failures.push({
               id: seed.id,
